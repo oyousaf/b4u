@@ -339,9 +339,9 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
     return e instanceof Error ? e.message : "Unable to update your basket"
   }
 
-  redirect(
-    `/${formData.get("shipping_address.country_code")}/checkout?step=delivery`
-  )
+  // No region prefix: middleware.ts already rewrites every path to /gb/…,
+  // so redirecting to /gb/checkout would resolve to /gb/gb/checkout (404).
+  redirect("/checkout?step=delivery")
 }
 
 /**
