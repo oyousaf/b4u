@@ -1,5 +1,5 @@
 import { deleteLineItem } from "@lib/data/cart"
-import { notifyCartUpdated } from "@lib/util/cart-events"
+import { notifyCartSettled, notifyCartUpdated } from "@lib/util/cart-events"
 import { Trash } from "@medusajs/icons"
 import { clx } from "@modules/common/components/ui"
 
@@ -28,8 +28,10 @@ const DeleteButton = ({
     try {
       await deleteLineItem(id)
     } catch {
-      notifyCartUpdated(quantity)
+      notifyCartUpdated(quantity, { rollback: true })
       onRestore?.()
+    } finally {
+      notifyCartSettled()
     }
   }
 

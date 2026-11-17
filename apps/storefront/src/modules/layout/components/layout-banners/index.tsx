@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { HttpTypes } from "@medusajs/types"
-import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
+import { CART_SETTLED_EVENT } from "@lib/util/cart-events"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
 import FreeShippingPriceNudge from "@modules/shipping/components/free-shipping-price-nudge"
 
@@ -22,8 +22,9 @@ export default function LayoutBanners() {
 
   useEffect(() => {
     fetchContext()
-    window.addEventListener(CART_UPDATED_EVENT, fetchContext)
-    return () => window.removeEventListener(CART_UPDATED_EVENT, fetchContext)
+    // Settled, not updated: the server only has the new basket once the request finishes.
+    window.addEventListener(CART_SETTLED_EVENT, fetchContext)
+    return () => window.removeEventListener(CART_SETTLED_EVENT, fetchContext)
   }, [])
 
   if (!context?.cart) {

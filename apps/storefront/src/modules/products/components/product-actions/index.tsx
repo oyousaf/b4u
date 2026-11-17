@@ -1,7 +1,7 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
-import { notifyCartUpdated } from "@lib/util/cart-events"
+import { notifyCartSettled, notifyCartUpdated } from "@lib/util/cart-events"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
@@ -140,10 +140,12 @@ export default function ProductActions({
         countryCode,
       })
     } catch {
-      notifyCartUpdated(-1)
+      notifyCartUpdated(-1, { rollback: true })
       setJustAdded(false)
       setAddError(true)
       window.setTimeout(() => setAddError(false), 2500)
+    } finally {
+      notifyCartSettled()
     }
   }
 

@@ -7,7 +7,7 @@ import {
   Transition,
 } from "@headlessui/react"
 import { convertToLocale } from "@lib/util/money"
-import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
+import { CART_SETTLED_EVENT, CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { ShoppingBag } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
@@ -55,8 +55,17 @@ const CartDropdown = () => {
     }
   }, [])
 
-  const fetchFullCart = async () => {
+  // Basket requests still in flight. While any are pending, the server
+  // hasn't caught up with the optimistic count yet, so reading it would show
+  // the old basket (e.g. "Your basket is empty" straight after adding).
+  const pendingRef = useRef(0)
+  // Set once the item list has been asked for, so it's kept in sync after.
+  const cartWantedRef = useRef(false)
+
+  const fetchFullCart = useCallback(async () => {
+    cartWantedRef.current = true
     setIsCartLoading(true)
+    if (pendingRef.current > 0) return // handleCartSettled fetches once it's done
     try {
       const res = await fetch("/api/cart")
       const data = await res.json()
@@ -65,13 +74,15 @@ const CartDropdown = () => {
     } finally {
       setIsCartLoading(false)
     }
-  }
+  }, [])
 
   const handleCartUpdated = useCallback(
     (e: Event) => {
-      const delta = (e as CustomEvent<{ delta?: number }>).detail?.delta
+      const { delta, rollback } =
+        (e as CustomEvent<{ delta?: number; rollback?: boolean }>).detail ?? {}
 
       if (typeof delta === "number") {
+        if (!rollback) pendingRef.current += 1
         // Apply instantly so the badge never waits on a round trip. If the
         // dropdown's own item list is currently loaded, totalItems is derived
         // from it (see below) and already reflects optimistic add/remove
@@ -86,20 +97,32 @@ const CartDropdown = () => {
           }
           return next
         })
+      } else {
+        // No optimistic delta: nothing in flight, so the server is current.
+        fetchCount()
       }
-
-      // Reconcile with the server shortly after, in case the optimistic
-      // delta didn't match what actually happened (e.g. a failed request).
-      fetchCount()
     },
     [fetchCount]
   )
 
+  // Reconcile with the server once the request has actually finished, in
+  // case the optimistic delta didn't match what happened (e.g. it failed).
+  const handleCartSettled = useCallback(() => {
+    pendingRef.current = Math.max(0, pendingRef.current - 1)
+    if (pendingRef.current > 0) return
+    fetchCount()
+    if (cartWantedRef.current) fetchFullCart()
+  }, [fetchCount, fetchFullCart])
+
   useEffect(() => {
     fetchCount()
     window.addEventListener(CART_UPDATED_EVENT, handleCartUpdated)
-    return () => window.removeEventListener(CART_UPDATED_EVENT, handleCartUpdated)
-  }, [fetchCount, handleCartUpdated])
+    window.addEventListener(CART_SETTLED_EVENT, handleCartSettled)
+    return () => {
+      window.removeEventListener(CART_UPDATED_EVENT, handleCartUpdated)
+      window.removeEventListener(CART_SETTLED_EVENT, handleCartSettled)
+    }
+  }, [fetchCount, handleCartUpdated, handleCartSettled])
 
   const open = () => {
     setCartDropdownOpen(true)
