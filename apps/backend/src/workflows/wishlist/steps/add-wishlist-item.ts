@@ -25,7 +25,7 @@ export const addWishlistItemStep = createStep(
 
     return new StepResponse(item, item.id)
   },
-  async (createdId: string | null, { container }) => {
+  async (createdId: string | null | undefined, { container }) => {
     if (!createdId) {
       return
     }
