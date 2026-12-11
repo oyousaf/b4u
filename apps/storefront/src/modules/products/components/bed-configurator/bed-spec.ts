@@ -136,10 +136,17 @@ export const sameModel = <
 ) => products.filter((p) => bedKindFor(p.collection?.handle, p.handle) === kind)
 
 /**
+ * The colourway a collapsed listing leads with, where a model has a preferred
+ * one. Otherwise the listing keeps whichever colourway sorts first.
+ */
+const LEAD_COLOURWAYS = new Set(["silver-ottoman", "meadow-single"])
+
+/**
  * Colourways are separate products, so a listing would show the same bed once
- * per finish. Keep the first product of each collection and model; its card
- * offers the other finishes as swatches. Products without a model (mattresses)
- * pass through untouched.
+ * per finish. Keep one product per collection and model, in the place of its
+ * first colourway: the lead colourway if it has one, else that first product.
+ * Its card offers the other finishes as swatches. Products without a model
+ * (mattresses) pass through untouched.
  */
 export const collapseColourways = <
   T extends {
@@ -150,14 +157,30 @@ export const collapseColourways = <
 >(
   products: T[]
 ) => {
-  const seen = new Set<string>()
-  return products.filter((p) => {
+  const keyOf = (p: T) => {
     const kind = bedKindFor(p.collection?.handle, p.handle)
-    if (!kind || !p.collection_id) return true
-    const key = `${p.collection_id}:${kind}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
+    return kind && p.collection_id ? `${p.collection_id}:${kind}` : null
+  }
+
+  const leads = new Map<string, T>()
+  for (const p of products) {
+    const key = keyOf(p)
+    if (!key) continue
+    const current = leads.get(key)
+    if (!current || (p.handle && LEAD_COLOURWAYS.has(p.handle))) {
+      if (!current || !LEAD_COLOURWAYS.has(current.handle ?? "")) {
+        leads.set(key, p)
+      }
+    }
+  }
+
+  const placed = new Set<string>()
+  return products.flatMap((p) => {
+    const key = keyOf(p)
+    if (!key) return [p]
+    if (placed.has(key)) return []
+    placed.add(key)
+    return [leads.get(key)!]
   })
 }
 
