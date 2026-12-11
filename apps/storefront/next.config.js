@@ -11,6 +11,9 @@ module.exports = {
     ],
     formats: ['image/avif', 'image/webp'],
     qualities: [65, 75],
+    // Next 16 refuses to optimise images from private IPs; only the local
+    // backend (localhost:9000) needs it, so it stays off in production.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
   },
   async headers() { return [{ source: '/:path*', headers: [
     { key: 'X-Content-Type-Options', value: 'nosniff' },

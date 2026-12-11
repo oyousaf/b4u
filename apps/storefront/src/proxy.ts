@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server"
 // paths like /store or /cart; Next resolves them against /gb/store etc.
 const REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "gb"
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // Any request for a real file (public/ assets, generated metadata routes,
   // etc.) should pass through untouched rather than be rewritten under /gb.
   if (request.nextUrl.pathname.includes(".")) {

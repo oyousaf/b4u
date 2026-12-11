@@ -44,7 +44,7 @@ export async function addToWishlist(productId: string): Promise<boolean> {
       body: { product_id: productId },
     })
     .then(async () => {
-      revalidateTag(await getCacheTag("wishlist"))
+      revalidateTag(await getCacheTag("wishlist"), { expire: 0 })
       return true
     })
     .catch(() => false)
@@ -63,7 +63,7 @@ export async function removeFromWishlist(productId: string): Promise<boolean> {
       headers,
     })
     .then(async () => {
-      revalidateTag(await getCacheTag("wishlist"))
+      revalidateTag(await getCacheTag("wishlist"), { expire: 0 })
       return true
     })
     .catch(() => false)
