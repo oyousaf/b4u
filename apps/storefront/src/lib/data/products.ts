@@ -7,6 +7,7 @@ import { HttpTypes } from "@medusajs/types"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 import { getRegion, retrieveRegion } from "./regions"
+import { collapseColourways } from "@modules/products/components/bed-configurator/bed-spec"
 
 type ProductListQueryParams = (HttpTypes.FindParams &
   HttpTypes.StoreProductListParams) & {
@@ -130,11 +131,12 @@ export const listProductsWithSort = async ({
     countryCode,
   })
 
-  const sortedProducts = sortProducts(products, sortBy)
+  // One card per bed model: its colourways are swatches on that card.
+  const sortedProducts = collapseColourways(sortProducts(products, sortBy))
 
   const pageParam = (page - 1) * limit
 
-  const filteredCount = products.length
+  const filteredCount = sortedProducts.length
 
   const nextPage = filteredCount > pageParam + limit ? pageParam + limit : null
 

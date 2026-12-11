@@ -135,6 +135,32 @@ export const sameModel = <
   kind: BedKind
 ) => products.filter((p) => bedKindFor(p.collection?.handle, p.handle) === kind)
 
+/**
+ * Colourways are separate products, so a listing would show the same bed once
+ * per finish. Keep the first product of each collection and model; its card
+ * offers the other finishes as swatches. Products without a model (mattresses)
+ * pass through untouched.
+ */
+export const collapseColourways = <
+  T extends {
+    handle?: string | null
+    collection_id?: string | null
+    collection?: { handle?: string | null } | null
+  },
+>(
+  products: T[]
+) => {
+  const seen = new Set<string>()
+  return products.filter((p) => {
+    const kind = bedKindFor(p.collection?.handle, p.handle)
+    if (!kind || !p.collection_id) return true
+    const key = `${p.collection_id}:${kind}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export const finishFor = (productHandle?: string | null): Finish =>
   (productHandle && FINISHES[productHandle]) || FALLBACK_FINISH
 
