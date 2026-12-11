@@ -129,7 +129,8 @@ export default async function ProductPage(props: Props) {
 
   // Beds with a 3D model offer every colourway in their collection as swatches.
   const colourways =
-    bedKindFor(pricedProduct.collection?.handle) && pricedProduct.collection_id
+    bedKindFor(pricedProduct.collection?.handle, pricedProduct.handle) &&
+    pricedProduct.collection_id
       ? await listProducts({
           countryCode: params.countryCode,
           queryParams: {

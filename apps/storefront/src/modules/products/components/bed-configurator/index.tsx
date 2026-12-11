@@ -12,7 +12,13 @@ import Image from "next/image"
 import { useParams, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { BED_SIZES, bedFootprint, finishFor } from "./bed-spec"
+import {
+  BED_SIZES,
+  bedFootprint,
+  bedKindFor,
+  featureFor,
+  finishFor,
+} from "./bed-spec"
 
 type Props = {
   product: HttpTypes.StoreProduct
@@ -107,7 +113,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
       "Double"
     )
   })
-  const [storageOpen, setStorageOpen] = useState(false)
+  const [featureOn, setFeatureOn] = useState(false)
   const [showDimensions, setShowDimensions] = useState(false)
   const [view, setView] = useState<"3d" | "photos">("3d")
   const [resetSignal, setResetSignal] = useState(0)
@@ -120,7 +126,9 @@ export default function BedConfigurator({ product, colourways }: Props) {
 
   const variant = variantFor(active, size)
   const finish = finishFor(active.handle)
-  const footprint = bedFootprint(size)
+  const kind = bedKindFor(active.collection?.handle, active.handle) ?? "ottoman"
+  const feature = featureFor(kind, active.handle)
+  const footprint = bedFootprint(size, kind)
   const { variantPrice, cheapestPrice } = getProductPrice({
     product: active,
     variantId: variant?.id,
@@ -153,6 +161,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
 
   const chooseColourway = (next: HttpTypes.StoreProduct) => {
     setActiveId(next.id)
+    setFeatureOn(false)
     const nextSizes = sizesOf(next)
     if (!nextSizes.includes(size) && nextSizes[0]) setSize(nextSizes[0])
   }
@@ -194,11 +203,15 @@ export default function BedConfigurator({ product, colourways }: Props) {
           <>
             {webgl && (
               <BedStage
-                finish={finish}
-                size={size}
-                storageOpen={storageOpen}
-                showDimensions={showDimensions}
-                reducedMotion={reducedMotion}
+                model={{
+                  kind,
+                  handle: active.handle,
+                  finish,
+                  size,
+                  feature: !!feature && featureOn,
+                  showDimensions,
+                  reducedMotion,
+                }}
                 active={stageVisible}
                 resetSignal={resetSignal}
                 onInteract={onInteract}
@@ -262,12 +275,14 @@ export default function BedConfigurator({ product, colourways }: Props) {
           )}
           {show3d && (
             <>
-              <StageToggle
-                pressed={storageOpen}
-                onClick={() => setStorageOpen((o) => !o)}
-              >
-                {storageOpen ? "Close storage" : "Lift storage"}
-              </StageToggle>
+              {feature && (
+                <StageToggle
+                  pressed={featureOn}
+                  onClick={() => setFeatureOn((o) => !o)}
+                >
+                  {featureOn ? feature.on : feature.off}
+                </StageToggle>
+              )}
               <StageToggle
                 pressed={showDimensions}
                 onClick={() => setShowDimensions((d) => !d)}
@@ -341,7 +356,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
         {colourways.length > 1 && (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-3 flex w-full justify-between text-sm">
-              <span className="font-medium text-ui-fg-base">Colour</span>
+              <span className="font-medium text-ui-fg-base">Finish</span>
               <span className="text-ui-fg-subtle">{finish.label}</span>
             </legend>
             <div className="flex flex-wrap gap-3">
@@ -453,8 +468,8 @@ export default function BedConfigurator({ product, colourways }: Props) {
               : `Add to basket${price ? ` — ${price.calculated_price}` : ""}`}
           </button>
           <p className="text-center text-xs text-ui-fg-subtle">
-            Made to order in our UK workshop · Gas-lift storage under the
-            whole mattress
+            Made to order in our UK workshop
+            {feature ? ` · ${feature.note}` : ""}
           </p>
         </div>
       </div>
