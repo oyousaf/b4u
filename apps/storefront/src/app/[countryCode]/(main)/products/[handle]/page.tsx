@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
+import { bedKindFor } from "@modules/products/components/bed-configurator/bed-spec"
 import { HttpTypes } from "@medusajs/types"
 
 type Props = {
@@ -126,12 +127,29 @@ export default async function ProductPage(props: Props) {
 
   const images = getImagesForVariant(pricedProduct, selectedVariantId)
 
+  // Beds with a 3D model offer every colourway in their collection as swatches.
+  const colourways =
+    bedKindFor(pricedProduct.collection?.handle) && pricedProduct.collection_id
+      ? await listProducts({
+          countryCode: params.countryCode,
+          queryParams: {
+            collection_id: [pricedProduct.collection_id],
+            limit: 24,
+          },
+        }).then(({ response }) =>
+          [...response.products].sort((a, b) =>
+            (a.title ?? "").localeCompare(b.title ?? "")
+          )
+        )
+      : undefined
+
   return (
     <ProductTemplate
       product={pricedProduct}
       region={region}
       countryCode={params.countryCode}
       images={images ?? []}
+      colourways={colourways}
     />
   )
 }

@@ -1,5 +1,6 @@
 import React, { Suspense } from "react"
 
+import BedConfigurator from "@modules/products/components/bed-configurator"
 import ImageGallery from "@modules/products/components/image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductOnboardingCta from "@modules/products/components/product-onboarding-cta"
@@ -17,6 +18,8 @@ type ProductTemplateProps = {
   region: HttpTypes.StoreRegion
   countryCode: string
   images: HttpTypes.StoreProductImage[]
+  /** Set for beds with a 3D model: every colourway in the collection. */
+  colourways?: HttpTypes.StoreProduct[]
 }
 
 const ProductTemplate: React.FC<ProductTemplateProps> = ({
@@ -24,9 +27,34 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   region,
   countryCode,
   images,
+  colourways,
 }) => {
   if (!product || !product.id) {
     return notFound()
+  }
+
+  if (colourways?.length) {
+    return (
+      <>
+        <Suspense>
+          <BedConfigurator product={product} colourways={colourways} />
+        </Suspense>
+        <div className="content-container grid grid-cols-1 gap-8 border-t border-ui-border-base py-12 small:grid-cols-[minmax(0,1fr)_380px] small:gap-12">
+          <h2 className="font-serif text-2xl text-ui-fg-base">
+            The details
+          </h2>
+          <ProductTabs product={product} />
+        </div>
+        <div
+          className="content-container my-16 small:my-24"
+          data-testid="related-products-container"
+        >
+          <Suspense fallback={<SkeletonRelatedProducts />}>
+            <RelatedProducts product={product} countryCode={countryCode} />
+          </Suspense>
+        </div>
+      </>
+    )
   }
 
   return (
