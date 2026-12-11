@@ -4,6 +4,7 @@ import { HttpTypes } from "@medusajs/types"
 import {
   bedKindFor,
   finishFor,
+  byFinishOrder,
   sameModel,
 } from "@modules/products/components/bed-configurator/bed-spec"
 import MotionCard from "./motion-card"
@@ -51,9 +52,9 @@ async function colourwaysFor(
     queryParams: { collection_id: [product.collection_id], limit: 24 },
   }).catch(() => ({ response: { products: [] as HttpTypes.StoreProduct[] } }))
 
-  return sameModel(response.products, kind)
-    .filter((p) => p.id && p.handle)
-    .sort((a, b) => (a.title ?? "").localeCompare(b.title ?? ""))
+  return byFinishOrder(
+    sameModel(response.products, kind).filter((p) => p.id && p.handle)
+  )
 }
 
 export default async function ProductPreview({

@@ -5,6 +5,7 @@ import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
 import {
   bedKindFor,
+  byFinishOrder,
   sameModel,
 } from "@modules/products/components/bed-configurator/bed-spec"
 import { HttpTypes } from "@medusajs/types"
@@ -142,9 +143,7 @@ export default async function ProductPage(props: Props) {
             limit: 24,
           },
         }).then(({ response }) =>
-          sameModel(response.products, kind).sort((a, b) =>
-            (a.title ?? "").localeCompare(b.title ?? "")
-          )
+          byFinishOrder(sameModel(response.products, kind))
         )
       : undefined
 

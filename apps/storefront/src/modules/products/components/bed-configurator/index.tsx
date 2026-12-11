@@ -106,12 +106,8 @@ export default function BedConfigurator({ product, colourways }: Props) {
 
   const [size, setSize] = useState(() => {
     const fromUrl = sizeOfVariant(product, searchParams.get("v_id"))
-    const available = sizesOf(product)
-    return (
-      fromUrl ??
-      (available.includes("Double") ? "Double" : available[0]) ??
-      "Double"
-    )
+    // Without a size in the URL, open on the first size the bed comes in.
+    return fromUrl ?? sizesOf(product)[0] ?? "Double"
   })
   const [featureOn, setFeatureOn] = useState(false)
   const [showDimensions, setShowDimensions] = useState(false)

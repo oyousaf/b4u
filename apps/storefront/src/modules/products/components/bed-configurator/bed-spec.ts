@@ -59,6 +59,12 @@ const f = (
   label: string
 ): Finish => ({ material, colour, sheen, label })
 
+/**
+ * Every colourway, grouped by model and in the order its swatches appear: the
+ * lead colourway (what listings and first loads show) first, then light to
+ * dark. Divans lead with the plain base and metal frames with matt black, the
+ * staples of each range.
+ */
 const FINISHES: Record<string, Finish> = {
   "silver-ottoman": f("fabric", "#b8babd", "#f2f2f0", "Silver"),
   "grey-ottoman": f("fabric", "#4b4d52", "#9a9ca3", "Charcoal"),
@@ -67,14 +73,14 @@ const FINISHES: Record<string, Finish> = {
   "oak-bed-dark": f("wood", "#5c3d26", "#7d5638", "Dark oak"),
   "oak-sleigh-bed": f("wood", "#a87a4c", "#cfa678", "Oak sleigh"),
   "blush-velvet-sleigh": f("velvet", "#d9a7a0", "#ffe4de", "Blush velvet"),
-  "charcoal-linen-sleigh": f("fabric", "#4a4a4c", "#8d8d90", "Charcoal linen"),
   "sage-boucle-sleigh": f("fabric", "#9aa58c", "#dfe6d3", "Sage bouclé"),
+  "charcoal-linen-sleigh": f("fabric", "#4a4a4c", "#8d8d90", "Charcoal linen"),
   "classic-grey-divan": f("fabric", "#8e9094", "#d4d6da", "Classic grey"),
   "oatmeal-divan-storage": f("fabric", "#cbbfa9", "#f1ebdf", "Oatmeal"),
   "black-metal-frame": f("metal", "#1d1d1f", "#5b5b60", "Matt black"),
   "brushed-brass-frame": f("metal", "#b38b4b", "#e7cd92", "Brushed brass"),
-  "rocket-single": f("fabric", "#3d6fb3", "#9cc0ec", "Rocket blue"),
   "meadow-single": f("fabric", "#e2a1b4", "#ffdbe5", "Meadow pink"),
+  "rocket-single": f("fabric", "#3d6fb3", "#9cc0ec", "Rocket blue"),
   "classic-pine-bunk": f("wood", "#d8b07a", "#f0d3a6", "Natural pine"),
   "charcoal-pine-bunk": f("wood", "#3c3d40", "#5d5f63", "Charcoal pine"),
   "fold-away-guest-bed": f("metal", "#5f6166", "#9b9da3", "Fold-away"),
@@ -135,16 +141,26 @@ export const sameModel = <
   kind: BedKind
 ) => products.filter((p) => bedKindFor(p.collection?.handle, p.handle) === kind)
 
-/**
- * The colourway a collapsed listing leads with, where a model has a preferred
- * one. Otherwise the listing keeps whichever colourway sorts first.
- */
-const LEAD_COLOURWAYS = new Set(["silver-ottoman", "meadow-single"])
+const FINISH_RANK = new Map(Object.keys(FINISHES).map((handle, i) => [handle, i]))
+const rankOf = (handle?: string | null) =>
+  FINISH_RANK.get(handle ?? "") ?? Number.MAX_SAFE_INTEGER
+
+/** Colourways in swatch order: by FINISHES, then by title for any not listed. */
+export const byFinishOrder = <
+  T extends { handle?: string | null; title?: string | null },
+>(
+  products: T[]
+) =>
+  [...products].sort(
+    (a, b) =>
+      rankOf(a.handle) - rankOf(b.handle) ||
+      (a.title ?? "").localeCompare(b.title ?? "")
+  )
 
 /**
  * Colourways are separate products, so a listing would show the same bed once
  * per finish. Keep one product per collection and model, in the place of its
- * first colourway: the lead colourway if it has one, else that first product.
+ * first colourway: the lead colourway, the one first in FINISHES.
  * Its card offers the other finishes as swatches. Products without a model
  * (mattresses) pass through untouched.
  */
@@ -167,10 +183,8 @@ export const collapseColourways = <
     const key = keyOf(p)
     if (!key) continue
     const current = leads.get(key)
-    if (!current || (p.handle && LEAD_COLOURWAYS.has(p.handle))) {
-      if (!current || !LEAD_COLOURWAYS.has(current.handle ?? "")) {
-        leads.set(key, p)
-      }
+    if (!current || rankOf(p.handle) < rankOf(current.handle)) {
+      leads.set(key, p)
     }
   }
 
