@@ -8,6 +8,7 @@ import SearchModal from "@modules/layout/components/search-modal"
 import SideMenu from "@modules/layout/components/side-menu"
 import WishlistNavIcon from "@modules/layout/components/wishlist-nav-icon"
 import { usePathname } from "next/navigation"
+import { CONFIGURATOR_HREF } from "@lib/constants"
 
 export default function Nav() {
   const pathname = usePathname()
@@ -58,6 +59,13 @@ export default function Nav() {
           </div>
 
           <div className="flex items-center gap-x-4 h-full flex-1 basis-0 justify-end">
+            <LocalizedClientLink
+              href={CONFIGURATOR_HREF}
+              className="hidden small:flex items-center h-full txt-compact-small-plus hover:text-ui-fg-base transition-colors"
+              data-testid="nav-configure-link"
+            >
+              Configure
+            </LocalizedClientLink>
             <SearchModal />
             <WishlistNavIcon />
             <LocalizedClientLink

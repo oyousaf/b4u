@@ -72,3 +72,6 @@ export const noDivisionCurrencies = [
   "xdr",
   "xau",
 ]
+
+/** Where "Build yours" and the nav's Configure link open the 3D configurator. */
+export const CONFIGURATOR_HREF = "/products/silver-ottoman"

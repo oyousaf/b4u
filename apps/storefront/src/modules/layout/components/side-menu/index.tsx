@@ -7,11 +7,13 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { Text } from "@modules/common/components/ui"
 import ThemeToggle from "@modules/layout/components/theme-toggle"
 import { Fragment } from "react"
+import { CONFIGURATOR_HREF } from "@lib/constants"
 
 
 const SideMenuItems = {
   Home: "/",
   Store: "/store",
+  Configure: CONFIGURATOR_HREF,
   Account: "/account",
   Basket: "/cart",
 }
