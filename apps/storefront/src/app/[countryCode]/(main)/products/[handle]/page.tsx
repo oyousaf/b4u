@@ -3,7 +3,10 @@ import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
-import { bedKindFor } from "@modules/products/components/bed-configurator/bed-spec"
+import {
+  bedKindFor,
+  sameModel,
+} from "@modules/products/components/bed-configurator/bed-spec"
 import { HttpTypes } from "@medusajs/types"
 
 type Props = {
@@ -127,10 +130,11 @@ export default async function ProductPage(props: Props) {
 
   const images = getImagesForVariant(pricedProduct, selectedVariantId)
 
-  // Beds with a 3D model offer every colourway in their collection as swatches.
+  // Beds with a 3D model offer every colourway in their collection as swatches:
+  // the products that share its model (a trundle is not a fold-away in grey).
+  const kind = bedKindFor(pricedProduct.collection?.handle, pricedProduct.handle)
   const colourways =
-    bedKindFor(pricedProduct.collection?.handle, pricedProduct.handle) &&
-    pricedProduct.collection_id
+    kind && pricedProduct.collection_id
       ? await listProducts({
           countryCode: params.countryCode,
           queryParams: {
@@ -138,7 +142,7 @@ export default async function ProductPage(props: Props) {
             limit: 24,
           },
         }).then(({ response }) =>
-          [...response.products].sort((a, b) =>
+          sameModel(response.products, kind).sort((a, b) =>
             (a.title ?? "").localeCompare(b.title ?? "")
           )
         )

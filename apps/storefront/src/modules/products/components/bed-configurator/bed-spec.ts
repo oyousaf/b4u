@@ -127,6 +127,14 @@ export const bedKindFor = (
   (productHandle && PRODUCT_KIND[productHandle]) ||
   (collectionHandle ? COLLECTION_KIND[collectionHandle] : undefined)
 
+/** The products, from one collection, that are built as the given model. */
+export const sameModel = <
+  T extends { handle?: string | null; collection?: { handle?: string | null } | null },
+>(
+  products: T[],
+  kind: BedKind
+) => products.filter((p) => bedKindFor(p.collection?.handle, p.handle) === kind)
+
 export const finishFor = (productHandle?: string | null): Finish =>
   (productHandle && FINISHES[productHandle]) || FALLBACK_FINISH
 
