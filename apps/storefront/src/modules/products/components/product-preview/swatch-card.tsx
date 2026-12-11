@@ -46,7 +46,7 @@ export default function SwatchCard({
         <div
           className={clx(
             "relative w-full overflow-hidden rounded-large bg-ui-bg-subtle shadow-elevation-card-rest transition-shadow duration-150 ease-in-out group-hover:shadow-elevation-card-hover",
-            isFeatured ? "aspect-[11/14]" : "aspect-[9/16]"
+            isFeatured ? "aspect-11/14" : "aspect-9/16"
           )}
         >
           {colourways.some((c) => c.image) ? (
@@ -127,7 +127,7 @@ export default function SwatchCard({
                 onMouseEnter={() => setPreviewId(c.id)}
                 onFocus={() => setPreviewId(c.id)}
                 onBlur={() => setPreviewId(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-600"
+                className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-clay-600"
               >
                 <span
                   className={clx(

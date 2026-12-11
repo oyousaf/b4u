@@ -197,7 +197,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
       {/* ── Stage ─────────────────────────────────────────── */}
       <div
         ref={stageRef}
-        className="relative aspect-[4/5] overflow-hidden rounded-large bg-[radial-gradient(ellipse_at_50%_35%,#fbf1ec_0%,#efe8e1_55%,#e3dbd2_100%)] ring-1 ring-ui-border-base xsmall:aspect-[4/3] small:sticky small:top-28 small:aspect-auto small:h-[min(76vh,760px)] dark:bg-[radial-gradient(ellipse_at_50%_35%,#3a3430_0%,#24201d_60%,#1a1715_100%)]"
+        className="relative aspect-4/5 overflow-hidden rounded-large bg-[radial-gradient(ellipse_at_50%_35%,#fbf1ec_0%,#efe8e1_55%,#e3dbd2_100%)] ring-1 ring-ui-border-base xsmall:aspect-4/3 small:sticky small:top-28 small:aspect-auto small:h-[min(76vh,760px)] dark:bg-[radial-gradient(ellipse_at_50%_35%,#3a3430_0%,#24201d_60%,#1a1715_100%)]"
       >
         {show3d ? (
           <>
@@ -245,7 +245,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
         )}
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 small:p-5">
-          <span className="rounded-full bg-white/80 dark:bg-stone-900/70 px-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-ui-fg-subtle backdrop-blur">
+          <span className="rounded-full bg-white/80 dark:bg-stone-900/70 px-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-ui-fg-subtle backdrop-blur-sm">
             {show3d ? (interacted ? "3D view" : "Drag to turn") : "Photos"}
           </span>
         </div>
@@ -254,7 +254,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
         {/* Stage controls */}
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-1.5 p-3 xsmall:gap-2 small:p-5">
           {webgl !== false && (
-            <div className="flex rounded-full bg-white/85 dark:bg-stone-900/80 p-1 shadow-sm ring-1 ring-ui-border-base backdrop-blur">
+            <div className="flex rounded-full bg-white/85 dark:bg-stone-900/80 p-1 shadow-xs ring-1 ring-ui-border-base backdrop-blur-sm">
               {(["3d", "photos"] as const).map((v) => (
                 <button
                   key={v}
@@ -262,7 +262,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
                   onClick={() => setView(v)}
                   aria-pressed={view === v}
                   className={clx(
-                    "min-h-[40px] rounded-full px-3 text-xs font-medium transition-colors xsmall:px-4 xsmall:text-sm",
+                    "min-h-10 rounded-full px-3 text-xs font-medium transition-colors xsmall:px-4 xsmall:text-sm",
                     view === v
                       ? "bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900"
                       : "text-ui-fg-subtle hover:text-ui-fg-base"
@@ -294,7 +294,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
                 onClick={() => setResetSignal((n) => n + 1)}
                 aria-label="Reset the 3D view"
                 title="Reset view"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-ui-fg-base shadow-sm ring-1 ring-ui-border-base backdrop-blur transition-colors hover:bg-white dark:bg-stone-900/80 dark:hover:bg-stone-900"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-ui-fg-base shadow-xs ring-1 ring-ui-border-base backdrop-blur-sm transition-colors hover:bg-white dark:bg-stone-900/80 dark:hover:bg-stone-900"
               >
                 <svg
                   width="18"
@@ -340,7 +340,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
                 {price.calculated_price}
               </span>
             ) : (
-              <span className="inline-block h-8 w-28 animate-pulse rounded bg-ui-bg-subtle" />
+              <span className="inline-block h-8 w-28 animate-pulse rounded-sm bg-ui-bg-subtle" />
             )}
           </p>
           {active.description && (
@@ -409,7 +409,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
                   aria-pressed={selected}
                   data-testid="option-button"
                   className={clx(
-                    "flex min-h-[64px] flex-col items-center justify-center rounded-rounded border px-2 text-center transition-colors",
+                    "flex min-h-16 flex-col items-center justify-center rounded-rounded border px-2 text-center transition-colors",
                     selected
                       ? "border-stone-800 bg-stone-800 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900"
                       : "border-ui-border-base bg-ui-bg-subtle text-ui-fg-base hover:border-ui-border-strong"
@@ -455,7 +455,7 @@ export default function BedConfigurator({ product, colourways }: Props) {
             onClick={handleAddToCart}
             disabled={!variant || !available}
             data-testid="add-product-button"
-            className="flex h-14 w-full items-center justify-center rounded-full bg-clay-600 text-base font-medium text-white transition-colors hover:bg-clay-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-14 w-full items-center justify-center rounded-full bg-clay-600 text-base font-medium text-white transition-colors hover:bg-clay-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-clay-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {!variant
               ? "Choose a size"
@@ -488,7 +488,7 @@ function StageToggle({
       aria-pressed={pressed}
       {...props}
       className={clx(
-        "min-h-[44px] rounded-full px-3 text-xs font-medium shadow-sm xsmall:px-4 xsmall:text-sm ring-1 backdrop-blur transition-colors",
+        "min-h-11 rounded-full px-3 text-xs font-medium shadow-xs xsmall:px-4 xsmall:text-sm ring-1 backdrop-blur-sm transition-colors",
         pressed
           ? "bg-clay-600 text-white ring-clay-600"
           : "bg-white/85 dark:bg-stone-900/80 text-ui-fg-base ring-ui-border-base hover:bg-white dark:hover:bg-stone-900"

@@ -56,7 +56,7 @@ export default function Hero() {
             priority
             src="/beds/hero.jpg"
             alt="A calm, softly lit bedroom furnished with an upholstered bed"
-            className="w-full rounded-t-[120px] object-cover aspect-[9/7]"
+            className="w-full rounded-t-[120px] object-cover aspect-9/7"
           />
         </motion.div>
       </div>

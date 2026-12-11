@@ -1,6 +1,12 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from "react"
 
 type WishlistContextValue = {
   productIds: Set<string>
@@ -35,7 +41,13 @@ function writeCachedIds(ids: Set<string>) {
 }
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const [productIds, setProductIds] = useState<Set<string>>(readCachedIds)
+  // Server HTML has no saved hearts; the cached ones are read before the
+  // first paint so they still appear without a flash or a hydration mismatch.
+  const [productIds, setProductIds] = useState<Set<string>>(() => new Set())
+  useLayoutEffect(() => {
+    const cached = readCachedIds()
+    if (cached.size) setProductIds(cached)
+  }, [])
   const [loggedIn, setLoggedIn] = useState(false)
   const [loaded, setLoaded] = useState(false)
 

@@ -74,7 +74,7 @@ const SearchModal = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search beds..."
-            className="flex-1 bg-transparent outline-none text-base-regular text-ui-fg-base placeholder:text-ui-fg-muted"
+            className="flex-1 bg-transparent outline-hidden text-base-regular text-ui-fg-base placeholder:text-ui-fg-muted"
           />
           <button
             type="button"
@@ -102,7 +102,7 @@ const SearchModal = () => {
                       <Thumbnail
                         thumbnail={product.thumbnail}
                         size="small"
-                        className="!w-14"
+                        className="w-14!"
                       />
                       <div className="flex flex-col text-left">
                         <span className="text-base-regular text-ui-fg-base">

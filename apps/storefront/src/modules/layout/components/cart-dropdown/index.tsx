@@ -17,7 +17,14 @@ import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
 import { usePathname } from "next/navigation"
-import { Fragment, useCallback, useEffect, useRef, useState } from "react"
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 
 const CART_COUNT_STORAGE_KEY = "b4u_cart_count"
 
@@ -35,7 +42,15 @@ function readCachedCount() {
 
 const CartDropdown = () => {
   const [cart, setCart] = useState<HttpTypes.StoreCart | null>(null)
-  const [count, setCount] = useState(readCachedCount)
+  // The server renders an empty badge; the cached count is read before the
+  // first paint so it shows without a flash or a hydration mismatch.
+  const [count, setCount] = useState(0)
+  const seededCount = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const cached = readCachedCount()
+    seededCount.current = cached
+    if (cached) setCount(cached)
+  }, [])
   const [hiddenItemIds, setHiddenItemIds] = useState<Set<string>>(new Set())
   const [isCartLoading, setIsCartLoading] = useState(false)
   const [activeTimer, setActiveTimer] = useState<ReturnType<typeof setTimeout> | undefined>(
@@ -168,6 +183,12 @@ const CartDropdown = () => {
 
   // open basket dropdown when modifying the basket items, but only if we're not on the basket page
   useEffect(() => {
+    // Restoring the cached count on load is not a basket change.
+    if (seededCount.current !== null) {
+      if (count === seededCount.current) seededCount.current = null
+      itemRef.current = count
+      return
+    }
     if (itemRef.current !== count && !pathname.includes("/cart")) {
       timedOpen()
     }
@@ -189,12 +210,14 @@ const CartDropdown = () => {
             aria-label={`Basket (${totalItems} item${totalItems === 1 ? "" : "s"})`}
             data-testid="nav-cart-link"
           >
-            <ShoppingBag />
-            {totalItems > 0 && (
-              <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-clay-600 px-1 text-[10px] font-medium text-white">
-                {totalItems}
-              </span>
-            )}
+            <span className="relative flex">
+              <ShoppingBag />
+              {totalItems > 0 && (
+                <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-clay-600 px-1 text-[10px] font-medium text-white">
+                  {totalItems}
+                </span>
+              )}
+            </span>
           </LocalizedClientLink>
         </PopoverButton>
         <Transition
@@ -209,7 +232,7 @@ const CartDropdown = () => {
         >
           <PopoverPanel
             static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-ui-bg-base border-x border-b border-gray-200 w-[420px] text-ui-fg-base"
+            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-ui-bg-base border-x border-b border-gray-200 w-105 text-ui-fg-base"
             data-testid="nav-cart-dropdown"
           >
             <div className="p-4 flex items-center justify-center">
@@ -221,16 +244,16 @@ const CartDropdown = () => {
                   <div className="grid grid-cols-[122px_1fr] gap-x-4" key={i}>
                     <div className="w-24 aspect-square rounded-large bg-ui-bg-subtle" />
                     <div className="flex flex-col gap-y-2 py-1">
-                      <div className="h-3 w-3/4 rounded bg-ui-bg-subtle" />
-                      <div className="h-3 w-1/2 rounded bg-ui-bg-subtle" />
-                      <div className="h-3 w-1/3 rounded bg-ui-bg-subtle" />
+                      <div className="h-3 w-3/4 rounded-sm bg-ui-bg-subtle" />
+                      <div className="h-3 w-1/2 rounded-sm bg-ui-bg-subtle" />
+                      <div className="h-3 w-1/3 rounded-sm bg-ui-bg-subtle" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : cart && visibleItems?.length ? (
               <>
-                <div className="overflow-y-scroll max-h-[402px] px-4 grid grid-cols-1 gap-y-8 no-scrollbar p-px">
+                <div className="overflow-y-scroll max-h-100.5 px-4 grid grid-cols-1 gap-y-8 no-scrollbar p-px">
                   {visibleItems
                     .sort((a, b) => {
                       return (a.created_at ?? "") > (b.created_at ?? "")
@@ -256,7 +279,7 @@ const CartDropdown = () => {
                         <div className="flex flex-col justify-between flex-1">
                           <div className="flex flex-col flex-1">
                             <div className="flex items-start justify-between">
-                              <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
+                              <div className="flex flex-col text-ellipsis whitespace-nowrap mr-4 w-45">
                                 <h3 className="text-base-regular overflow-hidden text-ellipsis">
                                   <LocalizedClientLink
                                     href={`/products/${item.product_handle}`}

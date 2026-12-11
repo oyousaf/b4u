@@ -186,7 +186,7 @@ function Label({
 }) {
   return (
     <Html position={position} center className="pointer-events-none">
-      <span className="whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-stone-800 shadow-sm ring-1 ring-black/10">
+      <span className="whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-stone-800 shadow-xs ring-1 ring-black/10">
         {children}
       </span>
     </Html>

@@ -82,7 +82,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={clsx(
-          "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           variant === "primary" && "bg-black text-white hover:bg-gray-800",
           variant === "secondary" &&
             "bg-ui-bg-base text-ui-fg-base border border-ui-border-base hover:bg-ui-bg-base-hover",
@@ -178,7 +178,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-md p-2 hover:bg-ui-bg-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay-500",
+          "inline-flex items-center justify-center rounded-md p-2 hover:bg-ui-bg-subtle transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-clay-500",
           className
         )}
         {...props}
@@ -221,7 +221,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={clsx(
-            "flex h-10 w-full rounded-md border border-ui-border-base bg-ui-bg-base px-3 py-2 text-sm placeholder:text-ui-fg-muted focus:outline-none focus:ring-2 focus:ring-clay-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-10 w-full rounded-md border border-ui-border-base bg-ui-bg-base px-3 py-2 text-sm placeholder:text-ui-fg-muted focus:outline-hidden focus:ring-2 focus:ring-clay-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
@@ -312,7 +312,7 @@ const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
       <th
         ref={ref}
         className={clsx(
-          "h-12 px-4 text-left align-middle font-medium text-gray-500 [&:has([role=checkbox])]:pr-0",
+          "h-12 px-4 text-left align-middle font-medium text-gray-500 has-[[role=checkbox]]:pr-0",
           className
         )}
         {...props}
@@ -332,7 +332,7 @@ const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
       <td
         ref={ref}
         className={clsx(
-          "p-4 align-middle [&:has([role=checkbox])]:pr-0",
+          "p-4 align-middle has-[[role=checkbox]]:pr-0",
           className
         )}
         {...props}
@@ -414,7 +414,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           type="checkbox"
           id={id}
           className={clsx(
-            "h-4 w-4 rounded border-ui-border-base text-clay-600 focus:ring-clay-500",
+            "h-4 w-4 rounded-sm border-ui-border-base text-clay-600 focus:ring-clay-500",
             className
           )}
           {...props}

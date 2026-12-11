@@ -42,7 +42,7 @@ const AccountNav = ({
             data-testid="account-main-link"
           >
             <>
-              <ChevronDown className="transform rotate-90" />
+              <ChevronDown className="rotate-90" />
               <span>Account</span>
             </>
           </LocalizedClientLink>
@@ -64,7 +64,7 @@ const AccountNav = ({
                         <User size={20} />
                         <span>Profile</span>
                       </div>
-                      <ChevronDown className="transform -rotate-90" />
+                      <ChevronDown className="-rotate-90" />
                     </>
                   </LocalizedClientLink>
                 </li>
@@ -79,7 +79,7 @@ const AccountNav = ({
                         <MapPin size={20} />
                         <span>Addresses</span>
                       </div>
-                      <ChevronDown className="transform -rotate-90" />
+                      <ChevronDown className="-rotate-90" />
                     </>
                   </LocalizedClientLink>
                 </li>
@@ -93,7 +93,7 @@ const AccountNav = ({
                       <Package size={20} />
                       <span>Orders</span>
                     </div>
-                    <ChevronDown className="transform -rotate-90" />
+                    <ChevronDown className="-rotate-90" />
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -106,7 +106,7 @@ const AccountNav = ({
                       <Heart size={20} />
                       <span>Wishlist</span>
                     </div>
-                    <ChevronDown className="transform -rotate-90" />
+                    <ChevronDown className="-rotate-90" />
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -120,7 +120,7 @@ const AccountNav = ({
                       <ArrowRightOnRectangle />
                       <span>Log out</span>
                     </div>
-                    <ChevronDown className="transform -rotate-90" />
+                    <ChevronDown className="-rotate-90" />
                   </button>
                 </li>
               </ul>

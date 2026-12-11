@@ -15,12 +15,14 @@ const WishlistNavIcon = () => {
       className="relative flex items-center h-full hover:text-ui-fg-base transition-colors"
       data-testid="nav-wishlist-link"
     >
-      <Heart />
-      {loaded && count > 0 && (
-        <span className="absolute -top-1 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-clay-600 px-1 text-[10px] font-medium text-white">
-          {count}
-        </span>
-      )}
+      <span className="relative flex">
+        <Heart />
+        {loaded && count > 0 && (
+          <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-clay-600 px-1 text-[10px] font-medium text-white">
+            {count}
+          </span>
+        )}
+      </span>
     </LocalizedClientLink>
   )
 }

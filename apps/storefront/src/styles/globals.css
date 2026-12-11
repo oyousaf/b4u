@@ -1,6 +1,102 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import "tailwindcss";
+@import "@medusajs/ui-preset/theme.css";
+
+@theme inline {
+  --font-sans: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+  --font-serif: var(--font-heading), Georgia, serif;
+}
+
+@theme {
+  --breakpoint-2xsmall: 320px;
+  --breakpoint-xsmall: 512px;
+  --breakpoint-small: 1024px;
+  --breakpoint-medium: 1280px;
+  --breakpoint-large: 1440px;
+  --breakpoint-xlarge: 1680px;
+  --breakpoint-2xlarge: 1920px;
+
+  --color-grey-0: #ffffff;
+  --color-grey-5: #f9fafb;
+  --color-grey-10: #f3f4f6;
+  --color-grey-20: #e5e7eb;
+  --color-grey-30: #d1d5db;
+  --color-grey-40: #9ca3af;
+  --color-grey-50: #6b7280;
+  --color-grey-60: #4b5563;
+  --color-grey-70: #374151;
+  --color-grey-80: #1f2937;
+  --color-grey-90: #111827;
+
+  --color-clay-50: #fbf1ec;
+  --color-clay-100: #f4ddd1;
+  --color-clay-300: #e0af95;
+  --color-clay-500: #bd6b42;
+  --color-clay-600: #a5572f;
+  --color-clay-700: #844526;
+  --color-clay-900: #4a2515;
+
+  --radius-soft: 2px;
+  --radius-base: 4px;
+  --radius-rounded: 8px;
+  --radius-large: 16px;
+  --radius-circle: 9999px;
+
+  --container-8xl: 100rem;
+
+  --text-3xl: 2rem;
+  --text-3xl--line-height: inherit;
+
+  --animate-accordion-open: accordion-slide-down 300ms
+    cubic-bezier(0.87, 0, 0.13, 1) forwards;
+  --animate-accordion-close: accordion-slide-up 300ms
+    cubic-bezier(0.87, 0, 0.13, 1) forwards;
+
+  @keyframes accordion-slide-up {
+    0% {
+      height: var(--radix-accordion-content-height);
+      opacity: 1;
+    }
+    100% {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes accordion-slide-down {
+    0% {
+      min-height: 0;
+      max-height: 0;
+      opacity: 0;
+    }
+    100% {
+      min-height: var(--radix-accordion-content-height);
+      max-height: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* Tailwind 4 changed a few preflight defaults; keep the v3 look. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -8,24 +104,83 @@
   }
 }
 
-@layer utilities {
-  /* Chrome, Safari and Opera */
-  .no-scrollbar::-webkit-scrollbar {
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
     display: none;
   }
 
-  .no-scrollbar::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     background-color: transparent;
   }
+}
 
-  .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
+@utility content-container {
+  @apply mx-auto w-full max-w-360 px-6;
+}
 
+@utility contrast-btn {
+  @apply rounded-full border border-black px-4 py-2 transition-colors duration-200 ease-in hover:bg-black hover:text-white;
+}
+
+@utility text-xsmall-regular {
+  @apply text-[10px] leading-4 font-normal;
+}
+
+@utility text-small-regular {
+  @apply text-xs leading-5 font-normal;
+}
+
+@utility text-small-semi {
+  @apply text-xs leading-5 font-semibold;
+}
+
+@utility text-base-regular {
+  @apply text-sm leading-6 font-normal;
+}
+
+@utility text-base-semi {
+  @apply text-sm leading-6 font-semibold;
+}
+
+@utility text-large-regular {
+  @apply text-base leading-6 font-normal;
+}
+
+@utility text-large-semi {
+  @apply text-base leading-6 font-semibold;
+}
+
+@utility text-xl-regular {
+  @apply text-2xl leading-9 font-normal;
+}
+
+@utility text-xl-semi {
+  @apply text-2xl leading-9 font-semibold;
+}
+
+@utility text-2xl-regular {
+  @apply text-[30px] leading-12 font-normal;
+}
+
+@utility text-2xl-semi {
+  @apply text-[30px] leading-12 font-semibold;
+}
+
+@utility text-3xl-regular {
+  @apply text-[32px] leading-11 font-normal;
+}
+
+@utility text-3xl-semi {
+  @apply text-[32px] leading-11 font-semibold;
+}
+
+@layer utilities {
   input:focus ~ label,
   input:not(:placeholder-shown) ~ label {
-    @apply -translate-y-2 text-xsmall-regular;
+    @apply text-xsmall-regular -translate-y-2;
   }
 
   input:focus ~ label {
@@ -52,68 +207,6 @@
   input[type="search"]::-webkit-search-results-button,
   input[type="search"]::-webkit-search-results-decoration {
     -webkit-appearance: none;
-  }
-}
-
-@layer components {
-  .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-6;
-  }
-
-  .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
-  }
-
-  .text-xsmall-regular {
-    @apply text-[10px] leading-4 font-normal;
-  }
-
-  .text-small-regular {
-    @apply text-xs leading-5 font-normal;
-  }
-
-  .text-small-semi {
-    @apply text-xs leading-5 font-semibold;
-  }
-
-  .text-base-regular {
-    @apply text-sm leading-6 font-normal;
-  }
-
-  .text-base-semi {
-    @apply text-sm leading-6 font-semibold;
-  }
-
-  .text-large-regular {
-    @apply text-base leading-6 font-normal;
-  }
-
-  .text-large-semi {
-    @apply text-base leading-6 font-semibold;
-  }
-
-  .text-xl-regular {
-    @apply text-2xl leading-[36px] font-normal;
-  }
-
-  .text-xl-semi {
-    @apply text-2xl leading-[36px] font-semibold;
-  }
-
-  .text-2xl-regular {
-    @apply text-[30px] leading-[48px] font-normal;
-  }
-
-  .text-2xl-semi {
-    @apply text-[30px] leading-[48px] font-semibold;
-  }
-
-  .text-3xl-regular {
-    @apply text-[32px] leading-[44px] font-normal;
-  }
-
-  .text-3xl-semi {
-    @apply text-[32px] leading-[44px] font-semibold;
   }
 }
 
