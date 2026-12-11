@@ -38,7 +38,7 @@ const CartDropdown = () => {
   const [count, setCount] = useState(readCachedCount)
   const [hiddenItemIds, setHiddenItemIds] = useState<Set<string>>(new Set())
   const [isCartLoading, setIsCartLoading] = useState(false)
-  const [activeTimer, setActiveTimer] = useState<NodeJS.Timer | undefined>(
+  const [activeTimer, setActiveTimer] = useState<ReturnType<typeof setTimeout> | undefined>(
     undefined
   )
   const [cartDropdownOpen, setCartDropdownOpen] = useState(false)
